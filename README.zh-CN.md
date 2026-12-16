@@ -1,0 +1,92 @@
+<p align="center"><a href="README.md">English</a> · <strong>简体中文</strong></p>
+
+![OneHumanLab 一人课题组。老板端着 PI 咖啡杯，四位机器人同事等着老板按下开跑按钮。](assets/one-human-lab.png)
+
+<h1 align="center">全组就我一个人类，还是老板</h1>
+
+<p align="center"><b>1 位 PI · 4 位 AI 同事 · 3 次拍板 · 6 个步骤</b></p>
+
+**OneHumanLab（一人课题组）** 是一套做机器学习实验的科研协作 Skill。你带着一个想法来开组会，Antigravity 负责统筹，三位 Codex CLI 同事分头挑刺、设计对照、写代码。研究哪个问题、实验方案怎么定、什么时候上卡，都由你拍板。
+
+## 第一次开组会
+
+[装好后](#安装)，在 Antigravity App 里试试这句话。聊到这一步，用不上 GPU。
+
+> /one-human-lab 我每天傍晚六点预测第二天的用电量。加上明天的气温以后，回测效果变好了。你觉得提升可能来自哪里？先帮我审一下这个想法，别改项目文件，也别启动训练。
+
+**“明天的气温”，你今天几点能拿到？** 中午发布的明日天气预报，和明天才测出来的实际气温，在特征表里可能对应同一个时间戳。可到了今天傍晚六点，你手里只有前者。
+
+假如你决定继续做，接下来几轮组会可能会听到这些话。
+
+| 谁来汇报 | 这位同事会怎么做 |
+| --- | --- |
+| **审稿人** · [`reviewer`](codex-profiles/reviewer.config.toml) | “老板，哪一列记的是预报发布时间？回测时有没有可能读到后来修订的版本？” |
+| **实验规划师** · [`planner`](codex-profiles/planner.config.toml) | “固定模型和数据划分，一组不用天气，另一组只用截至六点已发布的预报。明天的实测气温单独跑一组，只用来排查问题。” |
+| **研究工程师** · [`coder`](codex-profiles/coder.config.toml) | “我加个测试。把六点之后发布的预报全改掉，这次预测的模型输入应该一个值都不变。” |
+| **技术负责人** · Antigravity | “我再查一遍两张表是怎么按时间对齐的，用 CUDA 实测一下速度和显存。老板，等你看过预算再开跑。” |
+
+审稿人和规划师只有只读权限，工程师可以在工作区写代码。Antigravity 会把审稿人的原话和自己的建议一起交给你。两边意见不一致时，你能直接看到分歧在哪。
+
+## 安装
+
+先准备好 [Antigravity App](https://antigravity.google/docs/skills/) 和已登录的 [Codex CLI](https://developers.openai.com/codex/cli/)。本套件的本地命令使用 PowerShell。运行 `codex --version`，再用 `codex exec --help` 确认 `--profile` 支持加载 `<name>.config.toml`。
+
+1. **装两个 Skill。** 将 `skills/` 下的 [`one-human-lab`](skills/one-human-lab/SKILL.md) 和 [`codex-worker`](skills/codex-worker/SKILL.md) 两个文件夹复制到**你的科研项目**根目录下的 `.agents/skills/`。如果希望所有项目都能用，放到 `~/.gemini/config/skills/` 即可。
+2. **装三份 [Codex 角色配置](https://developers.openai.com/codex/config-advanced/)。** 把 [`codex-profiles/`](codex-profiles/) 里的三个文件直接复制到 `$CODEX_HOME`，默认是 `~/.codex/`。各角色沿用你已配置的模型。检查模型是否支持 `medium` 和 `high` 两档推理强度，按需调整配置。
+3. **在 Antigravity 里打开科研项目**，新开对话，粘贴上面的组会示例，或输入 `/one-human-lab` 加上自己的问题。中文对话里，听到第一声“**老板**”就知道课题组上班了。英文里会称呼你为 **PI**。
+
+<details>
+<summary>用 PowerShell 快速全局安装</summary>
+
+在 OneHumanLab 仓库根目录运行以下命令。脚本会跳过已有的同名文件。如果看到警告，请比较新旧配置，尤其要核对各角色的 `sandbox_mode`。
+
+```powershell
+$skills = Join-Path $HOME '.gemini/config/skills'
+$profiles = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME '.codex' }
+
+function Copy-LabFile([string]$source, [string]$target) {
+    if (Test-Path -LiteralPath $target) {
+        Write-Warning "Already exists, compare manually: $target"
+        return
+    }
+    $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $target)
+    Copy-Item -LiteralPath $source -Destination $target -ErrorAction Stop
+}
+
+foreach ($name in 'one-human-lab', 'codex-worker') {
+    Copy-LabFile "./skills/$name/SKILL.md" (Join-Path $skills "$name/SKILL.md")
+}
+foreach ($role in 'reviewer', 'planner', 'coder') {
+    Copy-LabFile "./codex-profiles/$role.config.toml" (Join-Path $profiles "$role.config.toml")
+}
+```
+
+</details>
+
+讨论选题、设计实验，准备到这里就够了。要走完 GPU 环节，还需要本地 PyTorch/CUDA 环境，以及能通过 SSH/SCP 访问的远程 Linux 服务器。部署前告诉技术负责人用哪台机器、哪个远程目录，以及这次能用多少算力。
+
+## 从想法到上卡
+
+| 步骤 | 课题组做什么 | 什么时候由你拍板 |
+| --- | --- | --- |
+| 1 · 选题与审查 | 审稿人先广泛找方向，再对候选假设逐个挑刺，检查数据泄漏、基线公平性和结论边界。 | **① 选定研究假设。** |
+| 2 · 设计实验 | 规划师列出对照组、超参数、评估标准和算力预算。 | **② 确认方案。** 通过后才冻结实验协议。 |
+| 3 · 实现与自检 | 工程师直接读审稿原文和冻结的协议，在独立目录写代码、补测试、跑 CPU 自检。 | |
+| 4 · 独立核验 | 技术负责人对照协议审代码，用本地 CUDA 跑测试，再用真实数据短跑 10–20 步，查 loss、峰值显存和每步耗时。 | |
+| 5 · 远程开跑 | 获批后检查远程 GPU 占用，在目标机器再跑一次预检，启动支持断点续训的任务。 | **③ 批准本次训练。** 重跑或大改方向时重新确认。 |
+| 6 · 汇报进度 | 核对进程 PID、物理卡号、PCI 总线 ID、显存占用和首次验证 loss，写入启动回执。还没出的指标标为“待验证”。 | |
+
+这三次确认写在给 AI 的工作指令里。工具实际能做什么，仍取决于宿主环境和 CLI 权限。给各角色传材料前，请检查文件内容，避免把密钥和敏感数据带进提示词。
+
+### 科研项目里会多出哪些文件？
+
+```text
+study/<task_id>/
+├── PROTOCOL.md          # 你批准的实验方案和验收标准
+└── README.md            # 实验记录和核验过的启动信息
+experiments/<task_id>/
+├── preflight_test.py    # 按这次实验协议编写的预检
+└── …                    # 实验代码
+```
+
+以上是[主 Skill](skills/one-human-lab/SKILL.md) 约定的默认目录，首次写代码前可以改成项目已有的目录结构。要了解如何给 Codex 分工、传原始曲线图或继续某个会话，可以看[配套 Skill](skills/codex-worker/SKILL.md)。

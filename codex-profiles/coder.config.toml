@@ -1,0 +1,4 @@
+# Inherit the configured Codex model. Uncomment to pin one for this role.
+# model = "your-model-id"
+model_reasoning_effort = "high"
+sandbox_mode = "workspace-write"
