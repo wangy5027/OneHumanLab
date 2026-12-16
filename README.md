@@ -1,4 +1,4 @@
-<p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
+<p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="#setup">Setup</a></p>
 
 ![OneHumanLab — the only human in the lab holds a PI mug while four robots wait for the go-ahead.](assets/one-human-lab.png)
 
@@ -34,16 +34,48 @@ Here’s the kind of answer you want back from Gemini.
 
 > **PI, I’d keep the idea, but hold off on the claim.** GPT flagged a possible leak. A forecast issued at noon and a reading taken tomorrow can share the same timestamp in your table. Only one was available at 6 p.m. today. Let’s check which one the model saw before spending GPU time.
 
-Here’s how the team might follow up, once you approve each step.
+If you asked for a review only, the meeting ends here. Here’s what could happen if you decide to go ahead.
 
-| Who | What they bring to the meeting |
-| --- | --- |
-| **Reviewer** · [`reviewer`](codex-profiles/reviewer.config.toml) | “Which column tells us when the weather forecast was issued? Can a later revision slip into the backtest?” |
-| **Planner** · [`planner`](codex-profiles/planner.config.toml) | “Keep the split and model fixed. Compare no weather against forecasts available by 6 p.m. Use tomorrow’s observations only as a diagnostic.” |
-| **Engineer** · [`coder`](codex-profiles/coder.config.toml) | “I’ll add a test that changes every forecast issued after the cutoff. The model inputs for that prediction should stay identical.” |
-| **Tech lead** · Antigravity | “I’ll check the feature join myself, rerun the test on CUDA and estimate the cost before you approve training.” |
+## From hypothesis to GPU
 
-The reviewer and planner have read-only profiles. The engineer has workspace write access. You choose the hypothesis, approve the protocol and authorize the training run.
+### Could the model see the future?
+
+![Steps 1–3. The reviewer checks what was known by 6 p.m. The planner compares forecasts against a baseline. The engineer tests that late updates stay out.](assets/forecast-review.png)
+
+**Your first call · Choose the question.** The [reviewer](codex-profiles/reviewer.config.toml) checks when each forecast was issued and which hour it describes. You ask, “Does the forecast we actually had at 6 p.m. help predict tomorrow’s demand?”
+
+**Your second call · Approve the comparison.** The [planner](codex-profiles/planner.config.toml) keeps the model and data split fixed. One run gets no weather data. The other gets only forecasts available by 6 p.m. Use tomorrow’s observed temperatures only for a separate diagnostic. Once you approve the plan, the team freezes it in `PROTOCOL.md`.
+
+The [engineer](codex-profiles/coder.config.toml) writes a test. Set the temperature in every forecast issued after 6 p.m. to 999°C. If even one input for the 6 p.m. prediction changes, the test fails.
+
+### Who gets to press the button?
+
+![Steps 4–6. The tech lead reruns the checks, the PI authorizes training, then asks “Did we win?” The job has only just started.](assets/forecast-launch.png)
+
+Gemini checks the timestamp logic independently, reruns the tests on CUDA and measures peak memory and time per step. If a late forecast slips through, Gemini sends the failing example back to the engineer.
+
+**Your third call · Authorize the run.** You review the checks and the compute estimate. Once you give the go-ahead, the tech lead checks for a free GPU, repeats preflight on the remote host and launches the job.
+
+> **“Did we win?”**<br>
+> “We just started! I’ve verified the process and the GPU. We’re still waiting for the first validation result.”
+
+<details>
+<summary>See all six steps, approval points and permissions</summary>
+
+The reviewer and planner have read-only profiles. The engineer can write to the workspace. Antigravity handles independent checks and remote operations.
+
+| Step | What happens | Your decision |
+| --- | --- | --- |
+| 1 · Review | The reviewer explores alternatives, then checks the shortlist for leakage, unfair baselines and unsupported claims. | **① Choose the hypothesis.** |
+| 2 · Design | The planner proposes controls, hyperparameters, evaluation criteria and a compute estimate. | **② Approve the protocol** before the team freezes it. |
+| 3 · Implement | The engineer reads the original review and frozen protocol, writes the experiment and tests, and runs CPU checks. | |
+| 4 · Verify | Antigravity audits the code independently, runs the tests on CUDA and measures loss, peak memory and seconds per step over 10–20 steps. | |
+| 5 · Launch | After approval, Antigravity checks GPU availability, repeats preflight on the remote host and starts a resumable job. | **③ Authorize this run.** Revisit the decision for a rerun or a major change. |
+| 6 · Report | Antigravity checks the live PID, physical GPU, PCI bus ID, memory use and first validation loss. The launch report marks unavailable metrics as pending. | |
+
+The approvals are instructions for the agents. Your host and CLI permissions govern what the tools can actually do. Keep credentials and sensitive data out of prompts and review what you share with each model.
+
+</details>
 
 ## Setup
 
@@ -84,19 +116,6 @@ foreach ($role in 'reviewer', 'planner', 'coder') {
 </details>
 
 For idea review and protocol design, you can stop here. The GPU stages assume a local PyTorch/CUDA environment and a remote Linux host you can access over SSH/SCP. Specify your SSH alias, remote directory and compute budget before deployment.
-
-## From hypothesis to GPU
-
-| Step | What happens | Your decision |
-| --- | --- | --- |
-| 1 · Review | The reviewer explores alternatives, then checks the shortlist for leakage, unfair baselines and unsupported claims. | **① Choose the hypothesis.** |
-| 2 · Design | The planner proposes controls, hyperparameters, evaluation criteria and a compute estimate. | **② Approve the protocol** before the team freezes it. |
-| 3 · Implement | The engineer reads the original review and frozen protocol, writes the experiment and tests, and runs CPU checks. | |
-| 4 · Verify | Antigravity audits the code independently, runs the tests on CUDA and measures loss, peak memory and seconds per step over 10–20 steps. | |
-| 5 · Launch | After approval, Antigravity checks GPU availability, repeats preflight on the remote host and starts a resumable job. | **③ Authorize this run.** Revisit the decision for a rerun or a major change. |
-| 6 · Report | Antigravity checks the live PID, physical GPU, PCI bus ID, memory use and first validation loss. The launch report marks unavailable metrics as pending. | |
-
-The approvals are instructions for the agents. Your host and CLI permissions govern what the tools can actually do. Keep credentials and sensitive data out of prompts and review what you share with each model.
 
 ### What lands in your research project
 
