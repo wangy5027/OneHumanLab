@@ -1,6 +1,6 @@
 <p align="center"><a href="README.md">English</a> · <strong>简体中文</strong> · <a href="#安装">安装</a></p>
 
-![OneHumanLab 一人课题组。老板端着 PI 咖啡杯，四位机器人同事等着老板按下开跑按钮。](assets/one-human-lab.png)
+![OneHumanLab 一人课题组。扎着丸子头的女研究员端着 PI 咖啡杯，四位机器人同事等她按下开跑按钮。](assets/zh-CN/one-human-lab.png)
 
 <h1 align="center">全组就我一个人类，还是老板</h1>
 
@@ -10,7 +10,7 @@
 
 ## 为什么要做 OneHumanLab？
 
-![同一个想法，Gemini 热烈庆祝，GPT 列出 17 条顾虑。进了同一个课题组，它俩一起把想法拿去做了实验。](assets/lab-meeting.zh-CN.png)
+![同一个想法，Gemini 热烈庆祝，GPT 列出 17 条顾虑。进了同一个课题组，它俩一起把想法拿去做了实验。](assets/zh-CN/lab-meeting.png)
 
 跟 Gemini 聊了五分钟，我连顶会最佳论文的获奖感言都想好了。把同一个想法发给 GPT，回复读到一半，我开始担心自己能不能毕业。
 
@@ -40,7 +40,7 @@ Gemini 再独立核验，用大白话讲清楚哪些问题会动摇结论，下�
 
 ### 模型是不是偷看了明天？
 
-![第 1–3 步。审稿人核对六点时能拿到哪些数据，规划师设计有无预报的对照，工程师把晚到的预报拦在输入之外。](assets/forecast-review.zh-CN.png)
+![第 1–3 步。审稿人核对六点时能拿到哪些数据，规划师设计有无预报的对照，工程师把晚到的预报拦在输入之外。](assets/zh-CN/forecast-review.png)
 
 **第一次拍板 · 定方向。** [审稿人](codex-profiles/reviewer.config.toml)核对预报的发布时间和它对应的时段。你把研究问题定为“只用今天傍晚六点前能拿到的预报，还能把明天的用电量预测得更准吗？”
 
@@ -50,7 +50,7 @@ Gemini 再独立核验，用大白话讲清楚哪些问题会动摇结论，下�
 
 ### 谁来按下开跑按钮？
 
-![第 4–6 步。技术负责人独立复测，老板批准训练，刚按下按钮就抱着奖杯问“赢了吗？”](assets/forecast-launch.zh-CN.png)
+![第 4–6 步。技术负责人独立复测，老板批准训练，刚按下按钮就抱着奖杯问“赢了吗？”](assets/zh-CN/forecast-launch.png)
 
 Gemini 独立核对时间戳的处理逻辑，在本地 CUDA 环境复测，再量一下峰值显存和每步耗时。要是晚到的预报混了进来，就把出错的样例交回工程师修。
 
